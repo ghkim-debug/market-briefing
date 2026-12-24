@@ -161,6 +161,8 @@ route();
 fetch('seed.json').then(r=>r.json()).then(async s=>{seed=s;s.naver=arrange(s.naver);vids=s.videos;defPick();fixed();merge();route();
  const f=await fetch('data/feed.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>null);
  if(f?.collectedAt&&f.news?.length){days=[{collectedAt:f.collectedAt,items:f.news||[]}];merge()}
- if(f?.videos?.items?.length){vids=f.videos;VIA=''}route();
+ if(f?.videos?.items?.length)vids=f.videos;
+ const t=await fetch('data/trend.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+ if(t){try{const v=parse(t);for(const k of['naver','google'])if(v[k]&&v[k].asOf>=seed[k].asOf)seed[k]=k=='naver'?arrange(v[k]):v[k];if(v.read)seed.read=v.read;cat=Math.min(cat,seed.naver.cats.length-1);defPick();fixed()}catch(e){console.log(e)}}route();
 }).catch(()=>{$('stamp').textContent='데이터를 불러오지 못했습니다. 새로고침해 주세요.'});
 }</script></body></html>
